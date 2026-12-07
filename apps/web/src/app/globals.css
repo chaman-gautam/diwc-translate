@@ -1,0 +1,823 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (Tailwind v4 needs this for `dark:` utilities to follow `.dark`) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================
+   1. DESIGN TOKENS  (DiWConsultix v1.0)
+   Mirror these names 1:1 in Figma variables.
+========================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --brand-primary: #5B3DF5;
+  /* Lingua Violet */
+  --brand-primary-hover: #4930D4;
+  --brand-primary-light: #F0EDFF;
+  --brand-dark: #0E1330;
+  /* Midnight Ink */
+  --brand-teal: #12B5A6;
+  /* Flow Teal */
+  --brand-coral: #FF7A59;
+  /* Signal Coral */
+  --brand-amber: #F5B83D;
+  /* Review Amber */
+
+  /* Surfaces */
+  --background: #F6F5FF;
+  /* Paper Mist */
+  --surface: #FFFFFF;
+  --surface-secondary: #F9F8FF;
+  --surface-hover: #F1F0F8;
+  --sidebar-bg: #0E1330;
+  --sidebar-fg: #D9DBEA;
+  --sidebar-fg-muted: #8D93B5;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.08);
+
+  /* Text */
+  --foreground: #0E1330;
+  --text-secondary: #5D6487;
+  /* Slate */
+  --text-muted: #6E7391;
+  /* darkened from #9296AD: old value was ~2.9:1 on white, now ~4.7:1 */
+  --text-inverse: #FFFFFF;
+
+  /* Borders */
+  --border: #E8E7F0;
+  --border-strong: #D9D7E6;
+
+  /* Status: fill (dots, bars, icons) */
+  --success: #12B5A6;
+  /* ready */
+  --warning: #F5B83D;
+  /* review */
+  --danger: #FF7A59;
+  /* error */
+  --info: #5B3DF5;
+  /* processing */
+
+  /* Status: text (AA-safe on the matching -bg) */
+  --success-text: #0A7A6F;
+  --warning-text: #8A5A00;
+  --danger-text: #B93A22;
+  --info-text: #4930D4;
+
+  /* Status: tinted backgrounds */
+  --success-bg: #E7F8F5;
+  --warning-bg: #FFF6DF;
+  --danger-bg: #FFF0EC;
+  --info-bg: #F0EDFF;
+
+  /* Signature: Language Flow */
+  --flow-gradient: linear-gradient(110deg, #5B3DF5 0%, #7959F8 50%, #12B5A6 100%);
+
+  /* Shape */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+
+  /* Layered shadows */
+  --shadow-sm: 0 1px 2px rgba(14, 19, 48, 0.04), 0 1px 3px rgba(14, 19, 48, 0.05);
+  --shadow-md: 0 2px 4px rgba(14, 19, 48, 0.04), 0 4px 16px rgba(14, 19, 48, 0.07);
+  --shadow-lg: 0 4px 8px rgba(14, 19, 48, 0.04), 0 12px 32px rgba(14, 19, 48, 0.10);
+
+  /* 8pt spacing grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 40px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Motion (150–250 ms) */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --header-height: 72px;
+}
+
+/* =========================================
+   2. TAILWIND THEME MAPPING
+========================================= */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-light: var(--brand-primary-light);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-coral: var(--brand-coral);
+  --color-brand-amber: var(--brand-amber);
+
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-secondary-text: var(--text-secondary);
+  --color-muted-text: var(--text-muted);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-text: var(--danger-text);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-text: var(--info-text);
+
+  --radius-card: var(--radius);
+
+  /* Fonts: load with next/font and expose as these variables */
+  --font-sans: var(--font-poppins), var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
+  --font-multilingual: var(--font-noto-sans), "Noto Sans Arabic", "Noto Sans Devanagari",
+    "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", sans-serif;
+}
+
+/* =========================================
+   3. DARK THEME
+========================================= */
+
+.dark {
+  color-scheme: dark;
+
+  --background: #101329;
+  --surface: #191E3A;
+  --surface-secondary: #202644;
+  --surface-hover: #292F50;
+  --sidebar-bg: #0A0D22;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.07);
+
+  --foreground: #F5F5FF;
+  --text-secondary: #B9BDD3;
+  --text-muted: #9499B8;
+  --text-inverse: #0E1330;
+
+  --border: #303653;
+  --border-strong: #414968;
+
+  --brand-primary: #7B63FF;
+  /* lifted for contrast on dark surfaces */
+  --brand-primary-hover: #917CFF;
+  --brand-primary-light: #30275C;
+
+  --success-text: #4FD9CB;
+  --warning-text: #F5C860;
+  --danger-text: #FF9C84;
+  --info-text: #B3A5FF;
+
+  --success-bg: #153C3A;
+  --warning-bg: #40351E;
+  --danger-bg: #452923;
+  --info-bg: #30275C;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.20), 0 4px 16px rgba(0, 0, 0, 0.20);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.20), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+@layer base {
+
+  /* =========================================
+   4. GLOBAL RESET
+========================================= */
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+
+    background: var(--background);
+    color: var(--foreground);
+
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Media blocks; icons stay inline so Lucide aligns with text */
+  img,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  svg {
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* Lucide defaults: 1.5px stroke, consistent across the product */
+  svg.lucide {
+    stroke-width: 1.5;
+  }
+
+  ::selection {
+    color: #FFFFFF;
+    background: var(--brand-primary);
+  }
+
+  /* =========================================
+   5. TYPOGRAPHY
+   Poppins: headings, UI, numbers
+   Lora: marketing headlines, quotes, blog
+   Noto Sans: multilingual fallback
+========================================= */
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  h2 {
+    font-size: 24px;
+  }
+
+  h3 {
+    font-size: 20px;
+  }
+
+  h4 {
+    font-size: 16px;
+  }
+
+  h5,
+  h6 {
+    font-size: 14px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .text-muted {
+    color: var(--text-muted);
+  }
+
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif);
+    line-height: 1.7;
+    /* serif body gets extra leading */
+  }
+
+  /* Numbers align in tables, counters and page counts */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Right-to-left and non-Latin document content */
+  [dir="rtl"] {
+    text-align: right;
+  }
+
+  :lang(ar), :lang(he), :lang(fa), :lang(ur),
+  :lang(hi), :lang(mr), :lang(bn), :lang(ta),
+  :lang(th), :lang(zh), :lang(ja), :lang(ko) {
+    font-family: var(--font-multilingual);
+    line-height: 1.75;
+    /* tall scripts need more leading */
+    letter-spacing: 0;
+  }
+
+  /* =========================================
+   6. SCROLLBARS
+========================================= */
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 20px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+
+  /* =========================================
+   7. FOCUS AND ACCESSIBILITY
+========================================= */
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+}
+
+@layer components {
+
+  /* =========================================
+   8. SURFACES
+========================================= */
+
+  .portal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .portal-surface {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .portal-shadow {
+    box-shadow: var(--shadow-md);
+  }
+
+  .portal-muted {
+    color: var(--text-secondary);
+  }
+
+  /* Interactive card: opt in only where the card is clickable */
+  .portal-card-interactive {
+    transition:
+      box-shadow var(--duration-base) var(--ease),
+      border-color var(--duration-base) var(--ease);
+  }
+
+  .portal-card-interactive:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* =========================================
+   9. SIGNATURE: LANGUAGE FLOW
+   Violet → teal. Reserve for progress bars and highlights.
+========================================= */
+
+  .portal-gradient {
+    background: var(--flow-gradient);
+  }
+
+  /* Large headings only (≥24px): teal end is below AA for body-size text */
+  .portal-gradient-text {
+    background: linear-gradient(110deg, #5B3DF5, #0F9E91);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* =========================================
+   10. SIDEBAR  (Midnight Ink)
+========================================= */
+
+  .portal-sidebar {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    color: var(--sidebar-fg);
+  }
+
+  .portal-nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--sidebar-fg);
+    font-weight: 500;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      color var(--duration-fast) var(--ease);
+  }
+
+  .portal-nav-item:hover {
+    background: var(--sidebar-active-bg);
+    color: #FFFFFF;
+  }
+
+  .portal-nav-item[aria-current="page"] {
+    background: var(--sidebar-active-bg);
+    color: #FFFFFF;
+    box-shadow: inset 2px 0 0 var(--brand-teal);
+  }
+
+  /* =========================================
+   11. BUTTONS
+========================================= */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      border-color var(--duration-fast) var(--ease),
+      box-shadow var(--duration-fast) var(--ease);
+  }
+
+  .btn-primary {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-primary-hover);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--foreground);
+    border-color: var(--border-strong);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--foreground);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+  }
+
+  /* =========================================
+   12. FORM ELEMENTS
+========================================= */
+
+  input,
+  textarea,
+  select {
+    color: var(--foreground);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  input:disabled,
+  textarea:disabled,
+  select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    height: 40px;
+    padding: 0 var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    transition:
+      border-color var(--duration-fast) var(--ease),
+      box-shadow var(--duration-fast) var(--ease);
+  }
+
+  .field:hover:not(:disabled) {
+    border-color: var(--text-muted);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-primary-light);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  /* =========================================
+   13. STATUS BADGES
+   Teal = ready · Amber = review · Coral = error · Violet = processing
+========================================= */
+
+  .status-success,
+  .status-warning,
+  .status-danger,
+  .status-processing {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .status-success {
+    color: var(--success-text);
+    background: var(--success-bg);
+  }
+
+  .status-warning {
+    color: var(--warning-text);
+    background: var(--warning-bg);
+  }
+
+  .status-danger {
+    color: var(--danger-text);
+    background: var(--danger-bg);
+  }
+
+  .status-processing {
+    color: var(--info-text);
+    background: var(--info-bg);
+  }
+
+  /* Dot + text: never rely on colour alone */
+  .status-success::before,
+  .status-warning::before,
+  .status-danger::before,
+  .status-processing::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .status-processing::before {
+    animation: pulse-dot 1.4s var(--ease) infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* =========================================
+   14. LANGUAGE PAIR CHIP  (EN → FR)
+   <span class="lang-chip"><b>EN</b><i aria-hidden="true">→</i><b>FR</b></span>
+========================================= */
+
+  .lang-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    background: var(--brand-primary-light);
+    color: var(--info-text);
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lang-chip b {
+    font-weight: inherit;
+  }
+
+  .lang-chip i {
+    font-style: normal;
+    opacity: 0.7;
+  }
+
+  /* =========================================
+   15. PROGRESS  (Flow Gradient)
+========================================= */
+
+  .progress {
+    position: relative;
+    height: 8px;
+    overflow: hidden;
+    background: var(--surface-hover);
+    border-radius: var(--radius-pill);
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: var(--progress, 0%);
+    background: var(--flow-gradient);
+    border-radius: inherit;
+    transition: width var(--duration-slow) var(--ease);
+  }
+
+  /* =========================================
+   16. EMPTY STATE
+   Illustration + one message + one action
+========================================= */
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 420px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+  }
+
+  .empty-state p {
+    color: var(--text-secondary);
+  }
+
+  /* =========================================
+   17. SKELETON LOADING
+========================================= */
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-hover);
+    border-radius: var(--radius-sm);
+  }
+
+  .skeleton::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: skeleton-loading 1.5s infinite;
+  }
+
+  .dark .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  }
+
+  @keyframes skeleton-loading {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* =========================================
+   18. ANIMATIONS
+========================================= */
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in var(--duration-slow) var(--ease);
+  }
+
+  /* =========================================
+   19. RESPONSIVE
+========================================= */
+
+  @media (max-width: 768px) {
+    :root {
+      --sidebar-width: 0px;
+      --header-height: 64px;
+    }
+
+    body {
+      font-size: 13px;
+    }
+
+    h1 {
+      font-size: 26px;
+    }
+
+    h2 {
+      font-size: 21px;
+    }
+  }
+
+}
+
+/* =========================================
+   20. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
